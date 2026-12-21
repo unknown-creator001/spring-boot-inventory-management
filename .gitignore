@@ -1,0 +1,9 @@
+# Maven build products, local environment, IDE settings
+target/
+*.class
+*.log
+.idea/
+.vscode/
+*.iml
+.DS_Store
+.env
