@@ -1,16 +1,13 @@
 package learning.inventory;
 
-import java.math.RoundingMode;
 import java.util.List;
-import java.util.Locale;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import learning.inventory.InventoryDtos.*;
 
 /**
- * Business/use-case layer. Each public method has a transaction boundary.
- * Spring opens a database transaction when the controller invokes this bean.
- * An unchecked exception rolls back the transaction; a successful return commits.
+ * Implement service rules in order. The transaction annotations, entities and
+ * repository declarations are provided as a learning scaffold.
  */
 @Service
 public class InventoryService {
@@ -22,69 +19,40 @@ public class InventoryService {
         this.movements = movements;
     }
 
-    /** Register a unique SKU. A DB unique constraint is the final race-safe safeguard. */
+    /** TODO milestone 1: normalize SKU, check duplicates, create and map response. */
     @Transactional
     public ProductResponse create(CreateProduct request) {
-        String sku = request.sku().toUpperCase(Locale.ROOT);
-        if (products.existsBySku(sku)) throw ApiException.conflict("SKU already exists.");
-        Product product = new Product(sku, request.name().strip(),
-                request.unitPrice().setScale(2, RoundingMode.UNNECESSARY), request.initialStock());
-        // Flush sends INSERT to the database now, so constraint errors surface here.
-        return ProductResponse.from(products.saveAndFlush(product));
+        throw new UnsupportedOperationException("TODO: register");
     }
 
-    /** Read-only operations do not change business state. */
+    /** TODO milestone 1: find required product and return snapshot. */
     @Transactional(readOnly = true)
     public ProductResponse get(long id) {
-        return ProductResponse.from(requireProduct(id));
+        throw new UnsupportedOperationException("TODO: get");
     }
 
-    /** Optional low-stock threshold (inclusive); reject impossible negative thresholds. */
+    /** TODO milestone 1: validate threshold and map query results. */
     @Transactional(readOnly = true)
     public List<ProductResponse> list(Integer lowStock) {
-        if (lowStock != null && lowStock < 0) throw ApiException.badRequest("lowStock must be nonnegative.");
-        List<Product> result = lowStock == null ? products.findAllByOrderByIdAsc()
-                : products.findByStockLessThanEqualOrderByIdAsc(lowStock);
-        return result.stream().map(ProductResponse::from).toList();
+        throw new UnsupportedOperationException("TODO: list");
     }
 
     /**
-     * Stock and history change in ONE transaction. Lock first, then validate
-     * against the current stock. Without a lock, two requests can read the same
-     * old stock and both incorrectly succeed.
+     * TODO milestone 2: use findForUpdate within this transaction; compute
+     * next balance safely, reject insufficient stock/overflow, change entity
+     * and save one movement. A failure must roll back both writes.
      */
     @Transactional
     public MovementResponse adjust(long id, AdjustStock request) {
-        Product product = products.findForUpdate(id)
-                .orElseThrow(() -> ApiException.notFound("Product not found."));
-        int next;
-        if (request.type() == MovementType.RECEIVE) {
-            try {
-                // addExact detects int overflow rather than silently wrapping to negative.
-                next = Math.addExact(product.getStock(), request.quantity());
-            } catch (ArithmeticException e) {
-                throw ApiException.conflict("Stock limit exceeded.");
-            }
-        } else {
-            if (request.quantity() > product.getStock()) throw ApiException.conflict("Insufficient stock.");
-            next = product.getStock() - request.quantity();
-        }
-        // JPA dirty checking saves the changed managed Product at flush/commit.
-        product.changeStock(next);
-        StockMovement movement = new StockMovement(product, request.type(), request.quantity(),
-                next, request.reason().strip());
-        // Both INSERT and UPDATE commit, or both roll back on failure.
-        return MovementResponse.from(movements.save(movement));
+        throw new UnsupportedOperationException("TODO: adjust");
     }
 
-    /** Validate that the product exists, then map history inside the transaction. */
+    /** TODO milestone 2: verify product then retrieve and map movements. */
     @Transactional(readOnly = true)
     public List<MovementResponse> history(long id) {
-        requireProduct(id);
-        return movements.findByProduct_IdOrderByIdDesc(id).stream().map(MovementResponse::from).toList();
+        throw new UnsupportedOperationException("TODO: history");
     }
 
-    /** Centralize not-found logic to keep read methods concise. */
     private Product requireProduct(long id) {
         return products.findById(id).orElseThrow(() -> ApiException.notFound("Product not found."));
     }

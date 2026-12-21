@@ -2,6 +2,10 @@
 
 Project 5 · Learn relational persistence, JPA entities, database constraints, transactional stock changes and audit history.
 
+## Starter branch
+
+The service implementation contains intentional TODOs. Start with LEARNING.md; do not copy the complete reference until you have attempted the milestones.
+
 ## How to learn
 
 The **main** branch is a complete reference. Switch to **starter** for TODOs in the service layer and implement it yourself. Read [LEARNING.md](LEARNING.md) and [API.md](API.md). Tests intentionally fail in starter until you implement the rules. Code comments explain classes, annotations, methods and important design decisions.

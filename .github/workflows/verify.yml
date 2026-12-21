@@ -1,13 +1,11 @@
-name: Verify Spring Boot reference
+name: Compile learning starter
 on:
   push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+    branches: [starter]
 permissions:
   contents: read
 jobs:
-  test:
+  compile:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,5 +14,5 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
-      # Compiles, runs every test and packages the executable jar.
-      - run: mvn --batch-mode --no-transfer-progress verify
+      # Compile application and test code, but do not run intentionally failing TODO tests.
+      - run: mvn --batch-mode --no-transfer-progress -DskipTests package
